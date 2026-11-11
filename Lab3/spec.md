@@ -16,4 +16,61 @@
 Відрізняється від SC-01: ланцюжок не змінюється. Сценарії відрізняються наявністю в SC-04 двох рецептів D і E з однаковими смаками але різною інтенсивністю, що демонструє REQ-04: Intensity не читається RecipeFilter з БД. Intensity немає ні в параметрах, ні у відповіді і на діаграмі це зафіксовано приміткою з посиланням на REQ-04.
 
 ## Учасники
+| Учасник | Звідки в ER | Чому він тут |
+|---|---|---|
+| Customer | Актор з UC-02. Не є сутністю з ER: поля сутності Customer у UC-02 не потрібні. | Ініціює дію: обирає смаки та режим |
+| UI | Інтерфейс. Працює з Recipe.RecipeID та Recipe.Name з метою відображення їх Customer | Єдиний хто спілкується з користувачем |
+| RecipeFilter | Сервіс без власної сутності в ER. Обробляє Recipe, RecipeTaste, Taste й передає інформацію про Recipe що пройшли перевірку UI | Знає як відбирати, але не знає де лежать дані |
+| RecipeRepository | Сховище. Працює з сутностями Recipe, RecipeTaste, Taste | Знає де лежать дані, але не знає правил відбору |
+
+Не використані сутності: Order, ItemQuantity, Ingredient, Category, RecipeItemQuantity, Customer
+
 ## Кроки сценаріїв
+
+### SC-01 Нестрогий режим показує рецепти з будь-яким із обраних смаків
+Діаграма: [sc-01.md](sc-01.md)
+1. Customer -> UI: selectTastes(tasteIDs, strict = false)
+2. UI -> RecipeFilter: findRecipes(tasteIDs, strict = false)
+3. RecipeFilter -> RecipeRepository: getRecipesByTaste(tasteIDs)
+4. RecipeRepository --> RecipeFilter: recipesWithSelectedTastes
+5. RecipeFilter -> RecipeFilter: getRecipesByMode(recipesWithSelectedTastes, tasteIDs, strict = false)
+6. RecipeFilter --> UI: RecipeIDs, Recipe.Name
+7. Фрагмент alt:
+    - alt[список не порожній]: UI -> UI: ShowResult(RecipeIDs, Recipe.Name)
+    - else[список порожній]: UI -> UI: ShowResult("Рецептів за обраними смаками не знайдено")
+
+### SC-02 Строгий режим показує лише рецепти з усіма обраними смаками
+Діаграма: [sc-02.md](sc-02.md)
+1. Customer -> UI: selectTastes(tasteIDs, strict = true)
+2. UI -> RecipeFilter: findRecipes(tasteIDs, strict = true)
+3. RecipeFilter -> RecipeRepository: getRecipesByTaste(tasteIDs)
+4. RecipeRepository --> RecipeFilter: recipesWithSelectedTastes
+5. RecipeFilter -> RecipeFilter: getRecipesByMode(recipesWithSelectedTastes, tasteIDs, strict = true)
+6. RecipeFilter --> UI: RecipeIDs, Recipe.Name
+7. Фрагмент alt:
+    - alt[список не порожній]: UI -> UI: ShowResult(RecipeIDs, Recipe.Name)
+    - else[список порожній]: UI -> UI: ShowResult("Рецептів за обраними смаками не знайдено")
+
+### SC-03 Строгий режим: смаки існують окремо, але не разом
+Діаграма: [sc-03.md](sc-03.md)
+1. Customer -> UI: selectTastes(tasteIDs, strict = true)
+2. UI -> RecipeFilter: findRecipes(tasteIDs, strict = true)
+3. RecipeFilter -> RecipeRepository: getRecipesByTaste(tasteIDs)
+4. RecipeRepository --> RecipeFilter: recipesWithSelectedTastes
+5. RecipeFilter -> RecipeFilter: getRecipesByMode(recipesWithSelectedTastes, tasteIDs, strict = true)
+6. RecipeFilter --> UI: список порожній
+7. Фрагмент alt:
+    - alt[список не порожній]: UI -> UI: ShowResult(RecipeIDs, Recipe.Name)
+    - else[список порожній]: UI -> UI: ShowResult("Рецептів за обраними смаками не знайдено")
+
+### SC-04 Інтенсивність не впливає на відбір
+Діаграма: [sc-04.md](sc-04.md)
+1. Customer -> UI: selectTastes(tasteIDs, strict = false)
+2. UI -> RecipeFilter: findRecipes(tasteIDs, strict = false)
+3. RecipeFilter -> RecipeRepository: getRecipesByTaste(tasteIDs)
+4. RecipeRepository --> RecipeFilter: recipesWithSelectedTastes
+5. RecipeFilter -> RecipeFilter: getRecipesByMode(recipesWithSelectedTastes, tasteIDs, strict = false)
+6. RecipeFilter --> UI: RecipeIDs, Recipe.Name
+7. Фрагмент alt:
+    - alt[список не порожній]: UI -> UI: ShowResult(RecipeIDs, Recipe.Name)
+    - else[список порожній]: UI -> UI: ShowResult("Рецептів за обраними смаками не знайдено")
