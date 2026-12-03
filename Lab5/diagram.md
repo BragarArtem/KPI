@@ -4,7 +4,7 @@ flowchart TB
         subgraph Presentation["шар Presentation"]
             A[UI]
         end
-        subgraph API["шар API"]
+        subgraph API["шар REST/api"]
             B[API]
             C[PaymentWebhookController]
         end
@@ -23,7 +23,7 @@ flowchart TB
         H[Платіжний сервіс]
     end
 
-    A -.->|"API"| B
+    A -.->|"REST/api"| B
     B -.-> D
     D -.-> F
     F -.->|"SQL"| G
