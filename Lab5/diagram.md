@@ -15,11 +15,20 @@ flowchart TB
         subgraph DataAccess["шар Data Access"]
             F[RecipeRepository]
         end
-        subgraph DataBase["Шар БД"]
+        subgraph DataBase["шар БД"]
             G[БД]
         end
     end
     subgraph External["external"]
         H[Платіжний сервіс]
     end
+
+    A -.->|"API"| B
+    B -.-> D
+    D -.-> F
+    F -.->|"SQL"| G
+
+    H -.->|"Webhook"| C
+    C -.-> E
+
 ```
